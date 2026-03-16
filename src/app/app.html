@@ -1,65 +1,100 @@
 <div class="container mt-5">
-  <h2 class="mb-4">Órdenes de Producción</h2>
+  <h2 class="mb-4 text-center" >Gestión de Salas de Reunión</h2>
 
-  <div class="card mb-3 shadow" *ngFor="let orden of ordenes">
-    <div class="card-header bg-primary text-white">
-      {{ orden.producto }}
+  <!-- SALAS -->
+  <h4 class="mb-3">Salas</h4>
+  <div class="row mb-5">
+    <div class="col-md-3 mb-3" *ngFor="let sala of salas">
+      <div class="card shadow"
+        [ngClass]="{'border-success': sala.estaDisponible(), 'border-danger': !sala.estaDisponible()}">
+        <div class="card-header text-white"
+          [ngClass]="{'bg-success': sala.estaDisponible(), 'bg-danger': !sala.estaDisponible()}">
+          {{ sala.nombreSala }}
+        </div>
+        <div class="card-body">
+          <p>Capacidad: {{ sala.capacidad }} personas</p>
+          <p>Ubicación: {{ sala.ubicacion }}</p>
+          <p>
+            Estado:
+            <span class="badge"
+              [ngClass]="{
+                'bg-success': sala.estado === 'disponible',
+                'bg-warning text-dark': sala.estado === 'ocupada',
+                'bg-danger': sala.estado === 'mantenimiento'
+              }">
+              {{ sala.estado }}
+            </span>
+          </p>
+          <button class="btn btn-sm btn-outline-secondary"
+            *ngIf="sala.estado === 'ocupada'"
+            (click)="liberarSala(sala)">
+            Liberar sala
+          </button>
+        </div>
+      </div>
     </div>
+  </div>
+
+  <!-- FORMULARIO -->
+  <h4 class="mb-3">Nueva Reserva</h4>
+  <div class="card shadow mb-5">
     <div class="card-body">
-      <p>Cantidad: {{ orden.cantidad }}</p>
-      <p>Capacidad: {{ orden.capacidadMaquina }}</p>
 
-      <p>
-        Estado:
+      @if (mensajeExito) {
+        <div class="alert alert-success">{{ mensajeExito }}</div>
+      }
+      @if (mensajeError) {
+        <div class="alert alert-danger">{{ mensajeError }}</div>
+      }
 
-        <span
-          class="badge"
-          [ngClass]="{
-            'bg-secondary': orden.estado === 'pendiente',
-            'bg-warning': orden.estado === 'en_proceso',
-            'bg-success': orden.estado === 'finalizada',
-          }"
-        >
-          {{ orden.estado }}
-        </span>
-      </p>
+      <div class="mb-3">
+        <label class="form-label">Nombre del Usuario</label>
+        <input type="text" class="form-control" [(ngModel)]="nombreUsuario" placeholder="Ej. Juan Pérez" />
+      </div>
 
-      <p>
-        Eficiencia:
-        <strong>{{ orden.obtenerEficiencia() }}</strong>
-      </p>
+      <div class="mb-3">
+        <label class="form-label">Sala</label>
+        <select class="form-select" [(ngModel)]="salaSeleccionadaId">
+          <option [value]="0" disabled>-- Selecciona una sala --</option>
+          <option *ngFor="let sala of salas" [value]="sala.idSala">
+            {{ sala.nombreSala }} — {{ sala.estado }}
+          </option>
+        </select>
+      </div>
 
-      <!-- Two-Way Binding directo -->
-      <label class="form-label">Modificar cantidad</label>
+      <div class="mb-3">
+        <label class="form-label">Fecha</label>
+        <input type="date" class="form-control" [(ngModel)]="fecha" />
+      </div>
 
-      <input type="number" class="form-control mb-2" [(ngModel)]="orden.cantidad" />
-
-      <div class="progress mb-2">
-        <div
-          class="progress-bar"
-          [style.width.%]="orden.obtenerPorcentajeUso()"
-          [ngClass]="{
-            'bg-success': orden.obtenerPorcentajeUso() < 80,
-            'bg-danger': orden.obtenerPorcentajeUso() >= 80,
-          }"
-        >
-          {{ orden.obtenerPorcentajeUso() | number: '1.0-0' }}%
+      <div class="row">
+        <div class="col mb-3">
+          <label class="form-label">Hora de Inicio</label>
+          <input type="time" class="form-control" [(ngModel)]="horaInicio" />
+        </div>
+        <div class="col mb-3">
+          <label class="form-label">Hora de Fin</label>
+          <input type="time" class="form-control" [(ngModel)]="horaFin" />
         </div>
       </div>
 
-      <button class="btn btn-success me-2" (click)="iniciar(orden)">Iniciar</button>
+      <button class="btn btn-success" (click)="registrarReserva()">Registrar Reserva</button>
+    </div>
+  </div>
 
-      <!--  <button class="btn btn-info me-2" (click)="actualizarCantidad(orden)">
-        Actualizar Cantidad
-      </button> -->
-
-      <button class="btn btn-danger me-2" (click)="finalizar(orden)">Finalizar</button>
-      <!-- Implementación del bloque de control dee flujo @if-->
-      @if (orden.mensaje) {
-        <div class="alert alert-warning mt-3">
-          {{ orden.mensaje }}
-        </div>
-      }
+  <!-- RESERVAS -->
+  <h4 class="mb-3">Reservas Registradas</h4>
+  @if (reservas.length === 0) {
+    <div class="alert alert-info">No hay reservas registradas aún.</div>
+  }
+  <div class="card mb-3 shadow" *ngFor="let r of reservas">
+    <div class="card-header bg-success text-white">
+      Reserva #{{ r.idReserva }} — {{ r.nombreUsuario }}
+    </div>
+    <div class="card-body">
+      <p>Sala: {{ r.sala.nombreSala }} ({{ r.sala.ubicacion }})</p>
+      <p>Fecha: {{ r.fecha }}</p>
+      <p>Horario: {{ r.horaInicio }} – {{ r.horaFin }}</p>
     </div>
   </div>
 </div>

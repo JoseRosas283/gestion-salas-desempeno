@@ -1,57 +1,69 @@
-import { Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
+import { SalaService } from '../services/sala.service';
+import { Sala } from './models/sala.model';
+import { Reserva } from './models/reserva.model';
 import { FormsModule } from '@angular/forms';
-import { OrdenService } from '../services/orden.service';
-import { OrdenProduccion } from './models/orden-produccion.model';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-root',
+  standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './app.html',
-  styleUrl: './app.css',
+  styleUrl: './app.css'
 })
 export class App {
-  // Variable reactiva que Angular actualizará automáticamente si cambia.
-  // protected readonly title = signal('control-produccion-v1.0');
+  salas: Sala[] = [];
+  reservas: Reserva[] = [];
 
-  ordenes: OrdenProduccion[] = [];
-  nuevaCantidad = 0;
+  nombreUsuario: string = '';
+  salaSeleccionadaId: number = 0;
+  fecha: string = '';
+  horaInicio: string = '';
+  horaFin: string = '';
 
-  constructor(private ordenService: OrdenService) {
-    this.ordenes = this.ordenService.getOrdenes();
+  mensajeExito: string = '';
+  mensajeError: string = '';
+
+  constructor(private salaService: SalaService) {
+    this.salas = this.salaService.getSalas();
+    this.reservas = this.salaService.getReservas();
   }
 
-  iniciar(orden: OrdenProduccion) {
-    orden.mensaje = '';
+  registrarReserva(): void {
+    this.mensajeExito = '';
+    this.mensajeError = '';
+
     try {
-      this.ordenService.iniciarOrden(orden);
-      orden.mensaje = 'Orden iniciada correctamente';
+      const salaElegida = this.salas.find(s => s.idSala == this.salaSeleccionadaId);
+      if (!salaElegida) throw new Error('Debes seleccionar una sala válida.');
+
+      this.salaService.reservarSala(salaElegida, this.nombreUsuario, this.fecha, this.horaInicio, this.horaFin);
+      this.reservas = this.salaService.getReservas();
+      this.mensajeExito = 'Reserva registrada correctamente';
+      this.limpiarFormulario();
+
     } catch (error: any) {
-      orden.mensaje = error.message;
+      this.mensajeError = error.message;
     }
   }
 
-  finalizar(orden: OrdenProduccion) {
-    orden.mensaje = '';
+  liberarSala(sala: Sala): void {
     try {
-      this.ordenService.finalizarOrden(orden);
-      orden.mensaje = 'Orden finalizada correctamente';
+      this.salaService.liberarSala(sala);
+      this.mensajeExito = `Sala "${sala.nombreSala}" liberada.`;
+      this.mensajeError = '';
     } catch (error: any) {
-      orden.mensaje = error.message;
+      this.mensajeError = error.message;
+      this.mensajeExito = '';
     }
   }
 
-  /* actualizarCantidad() {
-    this.orden.cantidad = this.nuevaCantidad;
-  } */
-
-  /*  
- 
- // No es necesario el metodo Angular actualiza 
- // automáticamente el modelo cuando el usuario 
- // cambia el valor del input con two-way binding
- 
- actualizarCantidad(orden: OrdenProduccion) {
-    orden.cantidad = this.nuevaCantidad;
-  } */
+  limpiarFormulario(): void {
+    this.nombreUsuario = '';
+    this.salaSeleccionadaId = 0;
+    this.fecha = '';
+    this.horaInicio = '';
+    this.horaFin = '';
+  }
 }

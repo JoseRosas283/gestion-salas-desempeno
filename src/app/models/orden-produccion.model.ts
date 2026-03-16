@@ -62,3 +62,6 @@ export class OrdenProduccion {
     return (this.cantidad / this.capacidadMaquina) * 100;
   }
 }
+
+
+export type EstadoSala = ''

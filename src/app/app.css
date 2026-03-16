@@ -1,0 +1,76 @@
+/* Fondo general del sistema */
+body{
+    background-color:#f1f5f9;
+}
+
+/* Título principal */
+h2{
+    font-weight:600;
+    color:#1e293b;
+}
+
+/* Tarjetas */
+.card{
+    border:none;
+    border-radius:12px;
+    box-shadow:0px 6px 16px rgba(0,0,0,0.08);
+}
+
+/* Encabezado de tarjetas */
+.card-header{
+    background:#2563eb;
+    color:white;
+    font-weight:500;
+    border-radius:12px 12px 0 0;
+}
+
+/* Inputs */
+.form-control{
+    border-radius:8px;
+    border:1px solid #cbd5e1;
+}
+
+.form-control:focus{
+    border-color:#2563eb;
+    box-shadow:0 0 0 0.1rem rgba(37,99,235,0.25);
+}
+
+/* Select */
+select.form-control{
+    cursor:pointer;
+}
+
+/* Botón */
+.btn-primary{
+    background:#2563eb;
+    border:none;
+    border-radius:8px;
+    padding:8px 16px;
+    font-weight:500;
+}
+
+.btn-primary:hover{
+    background:#1d4ed8;
+}
+
+/* Mensajes */
+.alert{
+    border-radius:8px;
+}
+
+/* Tabla */
+.table{
+    background:white;
+    border-radius:8px;
+    overflow:hidden;
+}
+
+.table thead{
+    background:#2563eb;
+    color:white;
+}
+
+/* Espaciado */
+.container{
+    margin-top:40px;
+}
